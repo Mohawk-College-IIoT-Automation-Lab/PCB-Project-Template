@@ -20,36 +20,62 @@
 # JLCPCB: "The minimum Non-Plated Slot Width is 1.0mm, please draw the slot outline in the mechanical layer(GML or GKO)""
 
 
-# --- Drill/Hole Size ---
+# --- Drilling ---
 
-(rule "JLCPCB: Drill Hole Size"
+(rule "JLCPCB: Drill Diameter"
   # Choose between:
-  # 1-2 Layers
+  # 1 Layer
 	# (constraint hole_size (min 0.3mm) (max 6.3mm))
-  # 4-6 Layers (more costly)
+  # 2-6 Layers (more costly)
 	# (constraint hole_size (min 0.15mm) (max 6.3mm))
-  # 4-6 Layers (preferred)
+  # 2-6 Layers (preferred)
 	(constraint hole_size (min 0.2mm) (max 6.3mm))
 )
 
-(rule "JLCPCB: Via Hole Size"
+(rule "JLCPCB: Blind/Buried Vias (Not supported)" 
 	(condition "A.Type == 'Via'")
-  # Choose between:
-  # 1-2 Layers
-	# (constraint hole_size (min 0.3mm))
-  # 4-6 Layers (more costly)
-  # (constraint hole_size (min 0.15mm))
-  # 4-6 Layers (preferred)
-	(constraint hole_size (min 0.2mm))
+	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
 )
 
-(rule "JLCPCB: Via Annular Ring"
+(rule "JLCPCB: Via Hole Size/Diameter: Hole Size"
+	(condition "A.Type == 'Via'")
+  # Choose between:
+  # 1-6 Layers (preferred)
+	(constraint hole_size (min 0.3mm))
+  # 1-6 Layers (more costly)
+  # (constraint hole_size (min 0.15mm))
+)
+
+(rule "JLCPCB: Via Hole Size/Diameter: Diameter (Via Annular Ring)"
 	(condition "A.Type == 'Via'")
   # Choose between:
   # 1-6 Layers
   # (constraint annular_width (min 0.05mm))
   # 1-6 Layers (preferred)
 	(constraint annular_width (min 0.075mm))
+)
+
+(rule "JLCPCB: Plated slot width (short side)"
+	(condition "A.isPlated() && A.Hole_Size_X != A.Hole_Size_Y")  
+  # 2 Layers
+	(constraint hole_size (min 0.5mm))
+  # 4-6 Layers
+  # (constraint hole_size (min 0.35mm))
+)
+
+(rule "JLCPCB: Non-plated slot width (short side)"
+	(condition "!A.isPlated() && A.Hole_Size_X != A.Hole_Size_Y")
+	(constraint hole_size (min 1.0mm))
+)
+
+(rule "JLCPCB: Via Hole-to-Hole Spacing"
+	(condition "A.Type == 'Via' && B.Type == 'Via'")
+	(constraint hole_to_hole (min 0.2mm))
+)
+
+(rule "JLCPCB: Pad Hole-to-Hole Spacing"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated()")
+	(constraint hole_to_hole (min 0.45mm))
 )
 
 (rule "JLCPCB: PTH Hole Size"
@@ -84,14 +110,6 @@
 	(condition "(A.Type == 'Via' && A.Hole < 0.3mm && A.Diameter <= 0.4mm) || (A.Type == 'Pad' && ((A.Hole_Size_X < 0.3mm && A.Size_X <= 0.4mm) || (A.Hole_Size_Y < 0.3mm && A.Size_Y <= 0.4mm)))")
   # 4-6 Layers
   (constraint annular_width (min 0.125mm))
-)
-
-
-# --- VIA Support Rules --- 
-
-(rule "JLCPCB: Only Throughhole VIAs are supported" 
-	(condition "A.Type == 'Via'")
-	(constraint assertion "!(A.isBlindBuriedVia() || A.isMicroVia())")
 )
 
 
@@ -157,9 +175,9 @@
 	(condition "A.Type == 'Track'")
   # Choose between:
   # 1-2 Layers (1oz)
-  # (constraint track_width (min 0.127mm))
+  (constraint track_width (min 0.127mm))
   # 4-6 Layers (1oz and 0.5oz)
-	(constraint track_width (min 0.09mm))
+	# (constraint track_width (min 0.09mm))
   # 1-6 Layers (2oz)
   # (constraint track_width (min 0.2mm))
 )
@@ -168,9 +186,9 @@
 	(condition "A.Type == 'Track' && B.Type == 'Track'")
   # Choose between:
   # 1-2 Layers (1oz)
-  # (constraint clearance (min 0.127mm))
+  (constraint clearance (min 0.127mm))
   # 4-6 Layers (1oz and 0.5oz)
-	(constraint clearance (min 0.09mm))
+	# (constraint clearance (min 0.09mm))
   # 1-6 Layers (2oz)
   # (constraint clearance (min 0.2mm))
 )
@@ -180,7 +198,7 @@
 	(condition "A.Type == 'Track'")
   # Choose between:
   # 4-6 Layers (1oz and 0.5oz)
-	(constraint track_width (min 0.09mm))
+	# (constraint track_width (min 0.09mm))
   # 4-6 Layers (2oz)
   # (constraint track_width (min 0.2mm))
 )
@@ -189,7 +207,7 @@
 	(condition "A.Type == 'Track' && B.Type == 'Track'")
   # Choose between:
   # 4-6 Layers (1oz and 0.5oz)
-	(constraint clearance (min 0.09mm))
+	# (constraint clearance (min 0.09mm))
   # 4-6 Layers (2oz)
   # (constraint clearance (min 0.2mm))
 )
