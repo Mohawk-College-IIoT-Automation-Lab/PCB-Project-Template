@@ -7,4 +7,5 @@
 	(lib (name "Semiconductors") (type "KiCad") (uri "${KIPRJMOD}/lib/footprints/Semiconductors.pretty") (options "") (descr ""))
 	(lib (name "DevKits") (type "KiCad") (uri "${KIPRJMOD}/lib/footprints/DevKits.pretty") (options "") (descr ""))
 	(lib (name "Switches") (type "KiCad") (uri "${KIPRJMOD}/lib/footprints/Switches.pretty") (options "") (descr ""))
+	(lib (name "CERN") (type "Table") (uri "${KIPRJMOD}/lib/cern_lib/fp-lib-table") (options "") (descr ""))
 )
