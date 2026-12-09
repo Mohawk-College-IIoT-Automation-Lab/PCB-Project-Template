@@ -1,4 +1,4 @@
 [submodule "library"]
 	path = lib
-	url = ../ECAD-library.git
+	url = ../../Mohawk-College-IIoT-Automation-Lab/ECAD-library.git
 	branch = main
